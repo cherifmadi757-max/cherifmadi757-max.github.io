@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>إرتواء</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1583a8">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="claude:search" content="متتبع يومي لشرب الماء بهدف 2.5 أو 3 لترات. يضيف المستخدم الأكواب ويرى القارورة تمتلئ. Water intake tracker in Arabic.">
+<style>
+:root{color-scheme:light;--bg:#eef6f8;--ink:#0d2b36;--water:#1583a8;--glass:#fff;--warn:#9c2f1f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0c1c23;--ink:#e3f2f6;--water:#2a9cc2;--glass:#142c36;--warn:#ff9c8a}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0c1c23;--ink:#e3f2f6;--water:#2a9cc2;--glass:#142c36;--warn:#ff9c8a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,sans-serif;text-align:center}
+main{max-width:360px;margin:auto;padding:0 16px 90px}
+header{background:var(--water);color:#fff;margin:0 -16px 16px;padding:14px;border-radius:0 0 24px 24px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--glass);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));box-shadow:0 -1px 8px #0002}
+nav button{flex:1;border-color:transparent}
+nav button[aria-current="page"]{background:var(--water);color:#fff}
+li{display:flex;justify-content:space-between;padding:12px;margin:8px 0;background:var(--glass);border-radius:12px}
+ul{padding:0}
+h1{font-size:1.3rem;margin:4px 0 12px}
+.bottle{position:relative;width:150px;height:250px;margin:auto;border:4px solid var(--ink);border-radius:40px 40px 24px 24px;background:var(--glass);overflow:hidden}
+#fill{position:absolute;bottom:0;left:0;right:0;height:0;background:var(--water);transition:height .4s}
+output{display:block;font-size:2rem;font-weight:700;margin:10px 0}
+button{font:inherit;color:var(--ink);background:var(--glass);border:2px solid var(--water);border-radius:12px;padding:10px 14px;margin:4px;cursor:pointer}
+button[aria-pressed="true"]{background:var(--water);color:#fff}
+p{line-height:1.7}.warn{color:var(--warn);font-weight:600}
+</style>
+<style>
+header{background:linear-gradient(135deg,#0f6e90,#1aa0c4);box-shadow:0 4px 14px #0003}
+.card{background:var(--glass);border-radius:18px;padding:14px;margin:12px 0;box-shadow:0 2px 10px #0001;text-align:right}
+.card h2{font-size:1.05rem;margin:0 0 8px}
+input:not([type=checkbox]),select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--water);border-radius:10px;padding:8px;box-sizing:border-box;max-width:100%}
+.card input{width:100%;margin:4px 0 8px}
+.card button{width:100%;margin:4px 0;background:var(--water);color:#fff}
+nav button{padding:10px 4px}
+</style>
+</head>
+<body>
+<main>
+<header><h1>إرتواء</h1></header>
+<section id="today">
+<p><label><input type="checkbox" id="lim"> مريض غسيل أو لدي حد للسوائل</label></p>
+<div><span id="goals">الهدف: <button data-g="2500">2.5 لتر</button><button data-g="3000">3 لتر</button></span><br><label><span id="dl">هدف طبيبي (مل)</span> <input id="doc" type="number" min="100" max="5000" style="width:5em;font:inherit;padding:6px"></label></div>
+<div class="bottle" aria-hidden="true"><div id="fill"></div></div>
+<output id="total" aria-live="polite"></output>
+<div id="left"></div>
+<div><button id="cup" data-a="350"></button><button id="half"></button><button id="quarter"></button><br><label>شربت (مل) <input id="amt" type="number" inputmode="numeric" min="1" max="3000" style="width:5em;font:inherit;padding:8px"></label><button id="add">أضف</button></div>
+<div><label>وعائي <select id="type" style="font:inherit;padding:6px"><option value="350">كوب</option><option value="500">قارورة صغيرة</option><option value="1500">قارورة 1.5 لتر</option><option value="2000">قارورة 2 لتر</option><option value="3000">قارورة 3 لتر</option></select></label><br><label>الحجم (مل) <input id="size" type="number" min="50" max="3000" style="width:5em;font:inherit;padding:6px;margin:6px"></label></div>
+<button id="undo">تراجع</button><button id="reset">تصفير اليوم</button>
+</section>
+<section id="more" hidden>
+<div class="card"><h2>الوزن اليومي</h2><label>وزن اليوم (كغ)<input id="kg" type="number" step="0.1" min="20" max="300" inputmode="decimal"></label><button id="savekg">حفظ الوزن</button><p id="kgmsg" role="status"></p><ul id="kgs"></ul></div>
+<div class="card"><h2>حاسبة حد السوائل</h2><p>استعملها فقط بالقاعدة التي أعطاك إياها طبيبك.</p><label>بولك خلال 24 ساعة (مل)<input id="ur" type="number" min="0" max="4000" inputmode="numeric"></label><label>الإضافة التي حددها الطبيب (مل)<input id="extra" type="number" min="0" max="1500" inputmode="numeric" placeholder="غالباً 500"></label><button id="calc">احسب واعتمد كحدي</button><p id="calcmsg" role="status"></p></div>
+<div class="card"><h2>التذكيرات</h2><p>يُضاف التذكير إلى تقويم Google ويتكرر يومياً، ثم اضغط «حفظ» هناك.</p><label>الوقت<input id="when" type="time" value="09:00"></label><label>التذكير بـ<select id="what"><option>سجّل ما شربت</option><option>قس وزنك</option><option>موعد الدواء</option></select></label><button id="remind">أضف التذكير</button></div>
+</section>
+<section id="hist" hidden><ul id="days"></ul></section>
+<section id="safe" hidden>
+<p class="warn">الطوارئ فوراً: نقص البول أو انقطاعه، حمى، ألم شديد في الخاصرة، قيء متكرر، ضيق تنفس، ألم في الصدر، أو تشوش.</p>
+<p>نصائح عامة مستندة إلى إرشادات جهات صحية، وليست وصفة شخصية. طبيبك هو من يحدد كمية السوائل.</p>
+<details style="background:var(--glass);border-radius:12px;padding:12px;margin:8px 0;text-align:right"><summary><b>القصور الكلوي المزمن</b></summary><ul><p>• اسأل طبيبك عن حد السوائل، فقد يلزمك تقليلها في المراحل المتقدمة.</p><p>• قلل الملح والأطعمة المصنعة.</p><p>• تجنب مضادات الالتهاب مثل الإيبوبروفين والديكلوفيناك والنابروكسين دون استشارة.</p><p>• راقب الضغط والسكر، واسأل عن البروتين والبوتاسيوم والفوسفور.</p></ul></details>
+<details style="background:var(--glass);border-radius:12px;padding:12px;margin:8px 0;text-align:right"><summary><b>الفشل الكلوي وغسيل الدم</b></summary><ul><p>• التزم بالحد الذي حدده طبيبك. قاعدة شائعة: 500 مل زائد كمية البول في 24 ساعة.</p><p>• الشاي والقهوة والحساء والثلج كلها سوائل.</p><p>• لا تفوت حصص الغسيل، وزن نفسك يومياً.</p><p>• اسأل عن الأطعمة الغنية بالبوتاسيوم والفوسفور.</p><p>• لا تعتمد أهداف 2.5 أو 3 لتر دون إذن الطبيب.</p></ul></details>
+<details style="background:var(--glass);border-radius:12px;padding:12px;margin:8px 0;text-align:right"><summary><b>كلية واحدة عاملة</b></summary><ul><p>• لا تفرط في الشرب ولا تهمله.</p><p>• تابع الضغط وتحاليل الكرياتينين والبول دورياً.</p><p>• استشر الطبيب قبل المسكنات والأعشاب والمكملات.</p></ul></details>
+<details style="background:var(--glass);border-radius:12px;padding:12px;margin:8px 0;text-align:right"><summary><b>حصى الكلى</b></summary><ul><p>• إن لم يوجد انسداد ولا مانع طبي، يُنصح غالباً بأكثر من 2.5 لتر يومياً.</p><p>• قلل الملح والإكثار من البروتين الحيواني.</p><p>• صفِّ البول لالتقاط الحصاة وتحليلها.</p><p>• حجر في كلية وحيدة: راجع طبيب المسالك سريعاً.</p></ul></details>
+</section>
+</main>
+<nav><button data-t="today" aria-current="page">اليوم</button><button data-t="more">متابعتي</button><button data-t="hist">السجل</button><button data-t="safe">السلامة</button></nav>
+<script>
+const day=new Date().toLocaleDateString('en-CA');
+let s={g:2500,d:day,l:[]};
+try{const x=JSON.parse(localStorage.getItem('water'));if(x){s=x;}}catch(e){}
+const $=i=>document.getElementById(i);
+s.h=s.h||{};
+const sum=l=>l.reduce((a,b)=>a+b,0);
+fresh();
+function draw(){
+const t=sum(s.l);
+const rows=Object.entries({...s.h,[s.d]:t}).sort().reverse().slice(0,7);
+$('days').innerHTML=rows.map(([d,v])=>'<li><span>'+d+'</span><b>'+(v/1000).toFixed(1)+' لتر</b></li>').join('');
+$('fill').style.height=Math.min(100,t/s.g*100)+'%';
+$('total').textContent=(t/1000).toFixed(1)+' / '+(s.g/1000)+' لتر';
+$('left').textContent=t<s.g?'بقي '+(s.g-t)+' مل':'بلغت هدف اليوم';
+document.querySelectorAll('[data-g]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.g===s.g));
+$('lim').checked=!!s.lim;$('goals').hidden=!!s.lim;
+$('dl').textContent=s.lim?'حدي الأقصى من الطبيب (مل)':'هدف طبيبي (مل)';
+$('doc').value=s.lim?(s.max||''):'';
+$('fill').style.background='';$('left').className='';
+if(s.lim){const m=s.max;
+if(!m){$('total').textContent=t+' مل';$('fill').style.height='0';$('left').textContent='أدخل الحد الذي حدده طبيبك';$('left').className='warn'}
+else{$('fill').style.height=Math.min(100,t/m*100)+'%';$('total').textContent=t+' / '+m+' مل';
+$('left').textContent=t>m?'تجاوزت حدك بـ '+(t-m)+' مل. تواصل مع فريق الغسيل، وعند ضيق التنفس اذهب إلى الطوارئ':t===m?'بلغت الحد، لا تزد':(t>=m*.8?'اقتربت من الحد. ':'')+'المتبقي من حدك '+(m-t)+' مل';
+if(t>=m*.8){$('left').className='warn';$('fill').style.background='#c0392b'}}}
+try{localStorage.setItem('water',JSON.stringify(s))}catch(e){}
+}
+function fresh(){const n=new Date().toLocaleDateString('en-CA');if(s.d!==n){if(s.l.length)s.h[s.d]=sum(s.l);s.d=n;s.l=[]}}
+document.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+fresh();
+if(b.dataset.t){['today','more','hist','safe'].forEach(i=>$(i).hidden=i!==b.dataset.t);document.querySelectorAll('[data-t]').forEach(x=>x===b?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'))}
+if(b.dataset.g)s.g=+b.dataset.g;
+if(b.dataset.a)s.l.push(+b.dataset.a);
+if(b.id==='undo')s.l.pop();
+if(b.id==='reset')s.l=[];
+draw()});
+let v={t:'350',m:350};
+try{const x=JSON.parse(localStorage.getItem('vessel'));if(x)v=x;else{const o=+localStorage.getItem('cup');if(o)v.m=o}}catch(e){}
+function show(){
+const o=$('type').querySelector('[value="'+v.t+'"]');$('type').value=v.t;$('size').value=v.m;
+$('size').readOnly=+v.t>=1500;
+[['cup',1,o.textContent+' كاملاً'],['half',2,'نصفه'],['quarter',4,'ربعه']].forEach(([i,d,n])=>{const q=Math.round(v.m/d);$(i).dataset.a=q;$(i).textContent='+ '+n+' ('+q+' مل)'})}
+function save(){try{localStorage.setItem('vessel',JSON.stringify(v))}catch(e){}show()}
+$('type').onchange=e=>{v={t:e.target.value,m:+e.target.value};save()};
+$('size').onchange=e=>{const m=Math.round(+e.target.value);if(m>=50&&m<=3000)v.m=m;save()};
+$('doc').onchange=e=>{const g=Math.round(+e.target.value);if(g>=100&&g<=5000){s.lim?s.max=g:s.g=g;draw()}};
+$('lim').onchange=e=>{s.lim=e.target.checked;draw();};
+$('amt').oninput=e=>{const n=Math.round(+e.target.value);$('add').dataset.a=n>0&&n<=3000?n:''};
+show();
+draw();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+const iso=()=>new Date().toLocaleDateString('en-CA');
+const keep=()=>{try{localStorage.setItem('water',JSON.stringify(s))}catch(e){}};
+s.w=s.w||{};
+function weights(){
+const r=Object.entries(s.w).sort().reverse();
+$('kgs').innerHTML=r.slice(0,7).map(([d,v])=>'<li><span>'+d+'</span><b>'+v+' كغ</b></li>').join('');
+let msg='';
+if(r.length>1){const g=Math.round((r[0][1]-r[1][1])*10)/10;msg='الفرق عن القياس السابق: '+(g>0?'+':'')+g+' كغ';if(s.lim&&g>=2)msg+='. زيادة كبيرة، تواصل مع فريق الغسيل، وعند ضيق التنفس اذهب إلى الطوارئ.'}
+$('kgmsg').textContent=msg;$('kgmsg').className=msg.includes('زيادة')?'warn':''}
+$('savekg').onclick=()=>{const v=+$('kg').value;if(v<20||v>300){$('kgmsg').textContent='اكتب وزناً صحيحاً';return}s.w[iso()]=v;keep();$('kg').value='';weights()};
+$('calc').onclick=()=>{const u=$('ur').value,x=$('extra').value,m=$('calcmsg');
+if(u===''||x===''||+u<0||+u>4000||+x<0||+x>1500||+u+ +x<100){m.textContent='أدخل كمية البول والإضافة التي حددها طبيبك';return}
+s.max=Math.round(+u+ +x);s.lim=true;keep();draw();m.textContent='حدك اليومي: '+s.max+' مل. أكده مع طبيبك.'};
+$('remind').onclick=()=>{const t=$('when').value;if(!t)return;
+const d=iso().replace(/-/g,''),a=d+'T'+t.replace(':','')+'00';
+open('https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent($('what').value)+'&dates='+a+'/'+a+'&recur='+encodeURIComponent('RRULE:FREQ=DAILY'),'_blank')};
+weights();
+$('lim').addEventListener('change',weights);
+</script>
+</body>
+</html>

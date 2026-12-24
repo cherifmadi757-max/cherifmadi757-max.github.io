@@ -1,1 +1,11 @@
-[{"relation":["delegate_permission/common.handle_all_urls"],"target":{"namespace":"android_app","package_name":"io.github.cherifmadi757_max.twa","sha256_cert_fingerprints":["FA:1D:50:41:73:6B:00:A4:1B:99:0B:BA:BF:16:62:A8:4D:EA:8D:45:85:E3:C9:29:A5:70:D4:64:66:AE:52:98"]}}]
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "io.github.cherifmadi757_max.twa",
+    "sha256_cert_fingerprints": [
+      "AA:A2:9D:EF:FB:2A:22:99:CD:D8:6B:1D:5E:7F:5B:BC:9F:AC:14:F9:F4:D3:89:7D:C5:00:85:23:58:B1:38:CB",
+      "FA:1D:50:41:73:6B:00:A4:1B:99:0B:BA:BF:16:62:A8:4D:EA:8D:45:85:E3:C9:29:A5:70:D4:64:66:AE:52:98"
+    ]
+  }
+}]
